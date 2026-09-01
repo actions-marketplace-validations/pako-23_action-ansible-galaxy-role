@@ -75,7 +75,7 @@ describe('galaxy.ts', () => {
   beforeEach(() => {
     process.env = {
       ...ENV,
-      GITHUB_ACTION_REPOSITORY: `${owner}/${repository}`
+      GITHUB_REPOSITORY: `${owner}/${repository}`
     };
 
     jest.useFakeTimers();
@@ -109,7 +109,7 @@ describe('galaxy.ts', () => {
       await promise;
 
       expect(fetchMock).toHaveBeenCalledTimes(states.length + 1);
-      expectPostCall(token, { user: owner, repo: repository });
+      expectPostCall(token, { github_user: owner, github_repo: repository });
 
       for (let i = 2; i <= states.length + 1; i++)
         expectGetCall(token, i, taskId);
@@ -137,27 +137,27 @@ describe('galaxy.ts', () => {
     );
 
     expect(fetchMock).toHaveBeenCalledTimes(states.length + 1);
-    expectPostCall(token, { user: owner, repo: repository });
+    expectPostCall(token, { github_user: owner, github_repo: repository });
 
     for (let i = 2; i <= states.length + 1; i++)
       expectGetCall(token, i, taskId);
   });
 
-  it('throws when GITHUB_ACTION_REPOSITORY is not defined', async () => {
-    process.env.GITHUB_ACTION_REPOSITORY = undefined;
+  it('throws when GITHUB_REPOSITORY is not defined', async () => {
+    process.env.GITHUB_REPOSITORY = undefined;
 
     await expect(publish(token)).rejects.toThrow(
-      'invalid value in GITHUB_ACTION_REPOSITORY'
+      'invalid value in GITHUB_REPOSITORY'
     );
 
     expect(fetchMock).toHaveBeenCalledTimes(0);
   });
 
-  it('throws when GITHUB_ACTION_REPOSITORY is missing a slash', async () => {
-    process.env.GITHUB_ACTION_REPOSITORY = 'owner-name';
+  it('throws when GITHUB_REPOSITORY is missing a slash', async () => {
+    process.env.GITHUB_REPOSITORY = 'owner-name';
 
     await expect(publish(token)).rejects.toThrow(
-      'invalid value in GITHUB_ACTION_REPOSITORY'
+      'invalid value in GITHUB_REPOSITORY'
     );
 
     expect(fetchMock).toHaveBeenCalledTimes(0);
@@ -171,7 +171,7 @@ describe('galaxy.ts', () => {
     );
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expectPostCall(token, { user: owner, repo: repository });
+    expectPostCall(token, { github_user: owner, github_repo: repository });
   });
 
   it.each([400, 401, 500])(
@@ -184,7 +184,7 @@ describe('galaxy.ts', () => {
       );
 
       expect(fetchMock).toHaveBeenCalledTimes(1);
-      expectPostCall(token, { user: owner, repo: repository });
+      expectPostCall(token, { github_user: owner, github_repo: repository });
     }
   );
 
@@ -201,7 +201,7 @@ describe('galaxy.ts', () => {
     );
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expectPostCall(token, { user: owner, repo: repository });
+    expectPostCall(token, { github_user: owner, github_repo: repository });
     expectGetCall(token, 2, taskId);
   });
 
@@ -220,7 +220,7 @@ describe('galaxy.ts', () => {
       );
 
       expect(fetchMock).toHaveBeenCalledTimes(2);
-      expectPostCall(token, { user: owner, repo: repository });
+      expectPostCall(token, { github_user: owner, github_repo: repository });
       expectGetCall(token, 2, taskId);
     }
   );
